@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "ASHFALL — Open World Warfare",
+  "short_name": "ASHFALL",
+  "description": "Live open-world multiplayer first-person shooter. Pick a side, deploy into the valley, and fight for control.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#06080b",
+  "theme_color": "#0b0e12",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

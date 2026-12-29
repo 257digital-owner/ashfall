@@ -1,0 +1,28 @@
+{
+  "name": "ashfall",
+  "version": "1.0.0",
+  "description": "ASHFALL - open world multiplayer FPS",
+  "scripts": {
+    "build": "vite build",
+    "build:pc": "vite build && node scripts/build-pc.mjs",
+    "start": "node server/index.js",
+    "dev": "vite build && node server/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/rajdhani": "^6.0.0",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "private": true
+}

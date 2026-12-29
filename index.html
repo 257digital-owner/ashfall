@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b6fd6" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ASHFALL" />
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0e12'/%3E%3Cpath d='M32 8 54 20v24L32 56 10 44V20L32 8Z' fill='none' stroke='%23ffb454' stroke-width='3'/%3E%3Cpath d='M32 22 40 38H24L32 22Z' fill='%23ffb454'/%3E%3C/svg%3E" />
+    <title>ASHFALL — Open World Warfare</title>
+    <meta name="description" content="ASHFALL is a live open-world multiplayer first-person shooter. Pick a side, deploy into the valley and fight for control." />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="fx-vignette"></div>
+      <div id="fx-grain"></div>
+      <div id="fx-damage"></div>
+      <div id="scope-overlay">
+        <div class="scope-lens">
+          <div class="scope-line h"></div>
+          <div class="scope-line v"></div>
+          <div class="scope-ticks"></div>
+          <div class="scope-ring"></div>
+        </div>
+        <div class="scope-info"><span>LONGSHOT .308</span><span id="scope-zoom">6.0x</span></div>
+      </div>
+
+      <!-- ===================== LOADING ===================== -->
+      <div id="loading-screen" class="screen">
+        <div class="load-mark">
+          <svg viewBox="0 0 64 64" class="brand-glyph"><path d="M32 4 58 18v28L32 60 6 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M32 14 49 23v18L32 50 15 41V23L32 14Z" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><path d="M32 20 40 36H24L32 20Z" fill="currentColor"/><path d="M19 38h26v4H19z" fill="currentColor" opacity=".8"/></svg>
+          <div class="load-title">ASHFALL</div>
+          <div class="load-sub">SUN IS UP · DROPPING INTO THE VALLEY</div>
+          <div class="load-bar"><i></i></div>
+        </div>
+      </div>
+
+      <!-- ===================== MAIN MENU ===================== -->
+      <div id="menu" class="screen hidden">
+        <div class="menu-shade"></div>
+        <header class="menu-top">
+          <div class="menu-brand">
+            <svg viewBox="0 0 64 64" class="brand-glyph small"><path d="M32 4 58 18v28L32 60 6 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 20 40 36H24L32 20Z" fill="currentColor"/><path d="M19 38h26v4H19z" fill="currentColor" opacity=".8"/></svg>
+            <span>ASHFALL<small>/ OPEN WORLD WARFARE</small></span>
+          </div>
+          <div class="menu-status">
+            <span class="live-dot"></span>
+            <span class="live-text">LIVE SERVER</span>
+            <span class="sep"></span>
+            <span id="online-count">— OPERATORS ONLINE</span>
+            <span class="sep"></span>
+            <span id="sector-label">SECTOR 07 · CLEAR SKIES</span>
+          </div>
+        </header>
+
+        <main class="menu-main">
+          <div class="hero">
+            <div class="eyebrow"><i></i> BRIGHT OPEN WORLD · SQUAD TEAM WARFARE</div>
+            <h1 class="hero-title">ASH<span>FALL</span></h1>
+            <p class="hero-copy">Drop into a sunny open valley. Pick your look from 50 skins, join your squad and battle a rival faction across seven landmarks. Fast fights, big plays, one live world.</p>
+            <div class="hero-facts">
+              <div><b>50</b><span>SKINS</span></div>
+              <div><b>360m</b><span>OPEN WORLD</span></div>
+              <div><b>07</b><span>LANDMARKS</span></div>
+              <div><b>75</b><span>KILLS TO WIN</span></div>
+            </div>
+          </div>
+
+          <div class="deploy-card">
+            <div class="card-corners"></div>
+            <div class="deploy-head"><span>OPERATION ASHFALL</span><em>DEPLOYMENT</em></div>
+            <label class="field-label" for="callsign">CALLSIGN</label>
+            <div class="callsign-row">
+              <input id="callsign" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Enter callsign" />
+              <button id="random-name" type="button" title="Random callsign" aria-label="Random callsign">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <label class="field-label skin-label">OPERATOR SKIN</label>
+            <button id="skin-open" class="skin-chip" type="button" aria-haspopup="dialog" aria-controls="locker">
+              <span class="skin-swatch" id="skin-swatch" aria-hidden="true"></span>
+              <span class="skin-chip-text"><b id="skin-chip-name"></b><small id="skin-chip-rarity"></small></span>
+              <span class="skin-chip-edit">LOCKER ›</span>
+            </button>
+            <label class="field-label">CHOOSE YOUR SIDE</label>
+            <div class="team-picker" id="team-picker">
+              <button type="button" class="team-opt active" data-team="auto"><b>AUTO</b><span>BALANCE</span></button>
+              <button type="button" class="team-opt van" data-team="0"><b>VANGUARD</b><span>WESTERN FRONT</span></button>
+              <button type="button" class="team-opt emb" data-team="1"><b>EMBER</b><span>EASTERN FRONT</span></button>
+            </div>
+            <button id="deploy-btn" type="button" class="primary-btn">
+              <span class="btn-label">DEPLOY TO FRONTIER</span>
+              <span class="btn-arrow">→</span>
+            </button>
+            <div id="menu-error" class="menu-error"></div>
+            <div class="deploy-note">
+              <span class="desktop-note"><span class="keycap">ENTER</span> to deploy · keyboard + mouse · or use touch controls</span>
+              <span class="touch-note">Touch controls appear after deploy · headphones recommended</span>
+            </div>
+            <div class="menu-extras touch-only" id="menu-extras">
+              <button class="touch-btn fs-btn" type="button">FULLSCREEN</button>
+              <button class="touch-btn" id="install-btn" type="button">ADD TO HOME SCREEN</button>
+            </div>
+          </div>
+        </main>
+
+        <footer class="menu-bottom">
+          <div class="controls-strip desktop-note">
+            <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><em>MOVE</em></div>
+            <div><span class="keys"><kbd>MOUSE</kbd></span><em>AIM</em></div>
+            <div><span class="keys"><kbd>LMB</kbd></span><em>FIRE</em></div>
+            <div><span class="keys"><kbd>RMB</kbd></span><em>AIM DOWN SIGHT</em></div>
+            <div><span class="keys"><kbd>R</kbd></span><em>RELOAD</em></div>
+            <div><span class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><em>WEAPONS</em></div>
+            <div><span class="keys"><kbd>SHIFT</kbd></span><em>SPRINT</em></div>
+            <div><span class="keys"><kbd>TAB</kbd></span><em>SCORES</em></div>
+          </div>
+          <div class="touch-strip touch-note">LEFT STICK MOVE · DRAG RIGHT SIDE TO LOOK · ON-SCREEN FIRE, AIM, RELOAD AND JUMP</div>
+          <div class="build-tag">BUILD 1.0 · REAL-TIME WEBGL</div>
+        </footer>
+      </div>
+
+      <!-- ===================== LOCKER (50 skins) ===================== -->
+      <div id="locker" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="locker-title">
+        <div class="locker-panel">
+          <div class="locker-head">
+            <div>
+              <small>OPERATOR LOCKER</small>
+              <h2 id="locker-title">CHOOSE YOUR SKIN</h2>
+              <div class="locker-selected" id="locker-selected"></div>
+            </div>
+            <button id="locker-close" class="locker-close" type="button" aria-label="Close locker">✕</button>
+          </div>
+          <div class="locker-tabs" id="locker-tabs">
+            <button type="button" data-filter="all" class="active">ALL <b></b></button>
+            <button type="button" data-filter="common">COMMON <b></b></button>
+            <button type="button" data-filter="rare">RARE <b></b></button>
+            <button type="button" data-filter="epic">EPIC <b></b></button>
+            <button type="button" data-filter="legendary">LEGENDARY <b></b></button>
+          </div>
+          <div id="skin-grid" class="skin-grid"></div>
+          <div class="locker-foot">Pick any skin to wear it right away. Your choice is saved on this device and shown to every operator in the match.</div>
+        </div>
+      </div>
+
+      <!-- ===================== IN-GAME HUD ===================== -->
+      <div id="hud" class="hidden">
+        <div id="hud-top">
+          <div class="score-cluster">
+            <div class="team-score van">
+              <div class="ts-name"><span>VANGUARD</span><b id="score-van">0</b></div>
+              <div class="ts-bar"><i id="bar-van"></i></div>
+            </div>
+            <div class="match-clock">
+              <div id="clock">12:00</div>
+              <span id="match-mode">FIRST TO 75</span>
+            </div>
+            <div class="team-score emb">
+              <div class="ts-name"><b id="score-emb">0</b><span>EMBER</span></div>
+              <div class="ts-bar"><i id="bar-emb"></i></div>
+            </div>
+          </div>
+          <canvas id="compass" width="640" height="54"></canvas>
+        </div>
+
+        <div id="hud-left">
+          <div class="minimap-wrap">
+            <canvas id="minimap" width="360" height="360"></canvas>
+            <div class="mini-north">N</div>
+            <div class="mini-bracket tl"></div><div class="mini-bracket tr"></div><div class="mini-bracket bl"></div><div class="mini-bracket br"></div>
+          </div>
+          <div class="zone-line">
+            <div><span class="zone-dot"></span><span id="zone-name">OPEN WILDS</span></div>
+            <small id="zone-sub">SECTOR 07</small>
+          </div>
+          <div class="net-line"><span id="ping">24 MS</span><span class="sep"></span><span id="online-hud">12 ONLINE</span></div>
+        </div>
+
+        <div id="hud-right">
+          <div id="killfeed"></div>
+        </div>
+
+        <div id="crosshair">
+          <i class="ch t"></i><i class="ch b"></i><i class="ch l"></i><i class="ch r"></i><i class="ch-dot"></i>
+        </div>
+        <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+        <div id="damage-arc"><i></i></div>
+        <div id="kill-banner"></div>
+        <div id="streak-banner"></div>
+        <div id="dmg-nums"></div>
+        <div id="zone-toast"><b>ENTERING</b><span>CROSSROADS</span><small>CONTESTED TOWN</small></div>
+
+        <div id="hud-bottom-left">
+          <div id="chat-log"></div>
+          <div id="chat-box" class="hidden"><span>TEAM &amp; ALL</span><input id="chat-input" type="text" maxlength="140" placeholder="Type a message and press Enter…" autocomplete="off" /></div>
+          <div id="vitals">
+            <div class="vital-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 3h6v4h4v6h-4v8H9v-8H5V7h4V3Z" fill="currentColor"/></svg>
+            </div>
+            <div class="vital-main">
+              <div class="vital-row"><span class="vital-label">VITALS</span><span id="hp-num">100</span></div>
+              <div class="hp-bar"><i id="hp-bar"></i></div>
+              <div class="vital-foot"><span id="hp-state">COMBAT READY</span><span id="stance-state">STANDING</span></div>
+            </div>
+          </div>
+          <div class="chat-hint"><span class="keycap">ENTER</span> CHAT <span class="keycap">TAB</span> SCOREBOARD</div>
+        </div>
+
+        <div id="hud-bottom-right">
+          <div id="weapon-slots">
+            <div class="wslot active" data-slot="rifle"><span class="ws-key">1</span><div><b>VK-7</b><small>CARBINE</small></div></div>
+            <div class="wslot" data-slot="marksman"><span class="ws-key">2</span><div><b>LONGSHOT</b><small>MARKSMAN</small></div></div>
+            <div class="wslot" data-slot="tempest"><span class="ws-key">3</span><div><b>TEMPEST</b><small>SMG</small></div></div>
+          </div>
+          <div id="weapon-panel">
+            <div class="wp-top"><span id="weapon-name">VK-7 CARBINE</span><em id="fire-mode">AUTO</em></div>
+            <div class="wp-ammo"><b id="ammo-mag">30</b><span class="slash">/</span><span id="ammo-reserve">180</span></div>
+            <div class="wp-foot"><span id="weapon-type">5.56 ASSAULT CARBINE</span><span id="reload-hint">R · RELOAD</span></div>
+            <div id="reload-bar"><i></i></div>
+          </div>
+        </div>
+
+        <div id="reload-notice">RELOADING</div>
+      </div>
+
+      <!-- ===================== TOUCH CONTROLS ===================== -->
+      <div id="touch-ui" class="hidden">
+        <div id="touch-look"></div>
+        <div id="touch-joy" aria-label="Move"><div id="touch-knob"></div></div>
+        <button id="touch-jump" class="tbtn" type="button"><b>JUMP</b></button>
+        <button id="touch-crouch" class="tbtn" type="button"><b>CROUCH</b></button>
+        <button id="touch-fire" class="tbtn" type="button"><b>FIRE</b></button>
+        <button id="touch-aim" class="tbtn" type="button"><b>AIM</b></button>
+        <button id="touch-reload" class="tbtn" type="button"><b>RELOAD</b></button>
+        <div id="touch-weapons">
+          <button class="tchip active" type="button" data-w="rifle"><b>VK-7</b></button>
+          <button class="tchip" type="button" data-w="marksman"><b>LONGSHOT</b></button>
+          <button class="tchip" type="button" data-w="tempest"><b>TEMPEST</b></button>
+        </div>
+        <div id="touch-top">
+          <button id="touch-pause" class="ttab" type="button">MENU</button>
+          <button id="touch-scores" class="ttab" type="button">SCORES</button>
+          <button id="touch-chat" class="ttab" type="button">CHAT</button>
+        </div>
+      </div>
+
+      <!-- ===================== SCOREBOARD ===================== -->
+      <div id="scoreboard" class="overlay hidden">
+        <div class="score-panel">
+          <div class="sb-head">
+            <div><small>OPERATION ASHFALL</small><h2>FRONTIER SCOREBOARD</h2></div>
+            <div class="sb-meta"><span id="sb-clock">12:00</span><em id="sb-target">FIRST TO 75</em></div>
+          </div>
+          <div class="sb-teams">
+            <div class="sb-team van">
+              <div class="sb-team-head"><span>VANGUARD</span><b id="sb-score-van">0</b></div>
+              <div class="sb-cols"><span>OPERATOR</span><span>K</span><span>D</span><span>LAT</span></div>
+              <div id="sb-list-van" class="sb-list"></div>
+            </div>
+            <div class="sb-team emb">
+              <div class="sb-team-head"><span>EMBER</span><b id="sb-score-emb">0</b></div>
+              <div class="sb-cols"><span>OPERATOR</span><span>K</span><span>D</span><span>LAT</span></div>
+              <div id="sb-list-emb" class="sb-list"></div>
+            </div>
+          </div>
+          <div class="sb-foot">
+            <span class="desktop-note">HOLD <span class="keycap">TAB</span> TO VIEW · RELEASE TO CLOSE</span>
+            <span class="touch-note">TAP SCORES AGAIN TO CLOSE THE BOARD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== PAUSE ===================== -->
+      <div id="pause" class="overlay hidden">
+        <div class="pause-panel">
+          <div class="pause-head"><small>ASHFALL // SYSTEM</small><h2>PAUSED</h2></div>
+          <button class="touch-btn fs-btn touch-only" type="button">FULLSCREEN</button>
+          <div class="pause-grid">
+            <div class="settings-col">
+              <label class="setting"><span>SENSITIVITY <b id="sens-val">1.0</b></span><input id="set-sens" type="range" min="0.3" max="2.5" step="0.05" value="1" /></label>
+              <label class="setting touch-only"><span>TOUCH LOOK <b id="touch-sens-val">1.0</b></span><input id="set-touch-sens" type="range" min="0.3" max="2.5" step="0.05" value="1" /></label>
+              <label class="setting"><span>FIELD OF VIEW <b id="fov-val">78°</b></span><input id="set-fov" type="range" min="65" max="100" step="1" value="78" /></label>
+              <label class="setting"><span>MASTER VOLUME <b id="vol-val">70%</b></span><input id="set-vol" type="range" min="0" max="100" step="1" value="70" /></label>
+              <div class="setting wide"><span>GRAPHICS QUALITY</span>
+                <div class="quality-picker" id="quality-picker">
+                  <button type="button" data-q="high" class="active">HIGH</button>
+                  <button type="button" data-q="balanced">BALANCED</button>
+                  <button type="button" data-q="performance">SPEED</button>
+                </div>
+              </div>
+              <div class="setting touch-only" id="haptic-setting"><span>HAPTIC FEEDBACK</span>
+                <div class="quality-picker" id="haptic-picker">
+                  <button type="button" data-h="on" class="active">ON</button>
+                  <button type="button" data-h="off">OFF</button>
+                </div>
+              </div>
+            </div>
+            <div class="pause-controls">
+              <h3>FIELD MANUAL</h3>
+              <ul class="desktop-note">
+                <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></li>
+                <li><kbd>SHIFT</kbd><span>Sprint</span></li>
+                <li><kbd>SPACE</kbd><span>Jump</span></li>
+                <li><kbd>CTRL</kbd><span>Crouch</span></li>
+                <li><kbd>LMB</kbd><span>Fire weapon</span></li>
+                <li><kbd>RMB</kbd><span>Aim down sights</span></li>
+                <li><kbd>R</kbd><span>Reload</span></li>
+                <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>Switch weapon</span></li>
+                <li><kbd>ENTER</kbd><span>Open chat</span></li>
+                <li><kbd>TAB</kbd><span>Scoreboard</span></li>
+              </ul>
+              <ul class="touch-note touch-help">
+                <li>Left stick<span>Move</span></li>
+                <li>Push stick fully<span>Sprint</span></li>
+                <li>Drag right side<span>Look / aim</span></li>
+                <li>FIRE button<span>Shoot (hold for auto)</span></li>
+                <li>AIM button<span>Tap to aim on or off</span></li>
+                <li>JUMP, CROUCH, RELOAD<span>Action buttons</span></li>
+                <li>Weapon chips<span>Switch weapon</span></li>
+                <li>Top right tabs<span>Scores, chat, menu</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="pause-actions">
+            <button id="resume-btn" type="button" class="primary-btn"><span class="btn-label">RESUME OPERATION</span><span class="btn-arrow">→</span></button>
+            <button id="leave-btn" type="button" class="ghost-btn">LEAVE MATCH</button>
+          </div>
+          <div class="pause-note">Progress is kept on the live server while paused. Resume to return to the fight.</div>
+        </div>
+      </div>
+
+      <!-- ===================== DEATH ===================== -->
+      <div id="death" class="overlay hidden">
+        <div class="death-panel">
+          <div class="death-head">
+            <small>OPERATOR DOWN</small>
+            <h2>KILLED IN ACTION</h2>
+            <p id="death-by">ELIMINATED BY <b>—</b></p>
+          </div>
+          <div class="death-timer">
+            <div class="dt-ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" class="ring-bg"/><circle cx="32" cy="32" r="27" class="ring-fg" id="death-ring"/></svg><b id="death-count">4</b></div>
+            <div><span id="death-status">PREPARE TO REDEPLOY</span><small>Choose a deploy point below</small></div>
+          </div>
+          <div class="death-label">SELECT DEPLOY POINT</div>
+          <div id="spawn-options" class="spawn-options"></div>
+          <button id="respawn-btn" type="button" class="primary-btn" disabled><span class="btn-label">REDEPLOY</span><span class="btn-arrow">→</span></button>
+          <div class="death-tip" id="death-tip">TIP · Aim for the head. A marksman round ends a fight in one shot.</div>
+        </div>
+      </div>
+
+      <!-- ===================== ROTATE (portrait phones) ===================== -->
+      <div id="rotate" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
+        <div class="rotate-panel">
+          <div class="rotate-icon" aria-hidden="true">
+            <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><rect x="31" y="16" width="30" height="64" rx="6"/><line x1="43" y1="68" x2="49" y2="68"/></svg>
+          </div>
+          <small>TURN YOUR PHONE</small>
+          <h2 id="rotate-title">ROTATE TO LANDSCAPE</h2>
+          <p>Turn your phone sideways for a wider view and the compass. You can rotate at any time.</p>
+          <button id="rotate-continue" type="button" class="ghost-btn">CONTINUE ANYWAY</button>
+        </div>
+      </div>
+
+      <!-- ===================== MATCH END ===================== -->
+      <div id="match-end" class="overlay hidden">
+        <div class="match-end-panel">
+          <small>OPERATION ASHFALL // REPORT</small>
+          <h2 id="me-title">VICTORY</h2>
+          <div class="me-score"><span class="van" id="me-van">0</span><em>—</em><span class="emb" id="me-emb">0</span></div>
+          <p id="me-sub">Vanguard controls the valley.</p>
+          <div class="me-next">NEXT OPERATION IN <b id="me-next">9</b>s</div>
+        </div>
+      </div>
+
+      <!-- ===================== CONNECTION ===================== -->
+      <div id="connection" class="overlay hidden">
+        <div class="conn-panel">
+          <small>CONNECTION LOST</small>
+          <h2>LINK INTERRUPTED</h2>
+          <p>The live server stopped responding. Reconnect to rejoin the fight.</p>
+          <button id="reconnect-btn" type="button" class="primary-btn"><span class="btn-label">RECONNECT</span><span class="btn-arrow">→</span></button>
+          <button id="conn-menu-btn" type="button" class="ghost-btn">RETURN TO MENU</button>
+        </div>
+      </div>
+
+      <div id="toast"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
