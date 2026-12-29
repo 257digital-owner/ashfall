@@ -1,0 +1,23 @@
+name: import-code
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import-code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack ASHFALL source
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/ashfall.tar.gz "https://tmpfiles.org/dl/wFAiprlMq7DQ/ashfall.tar.gz"
+          echo "8e0b0c79a46540505bef7034c997c28dbed8c7eba13b15812f266d67e9335f7f  /tmp/ashfall.tar.gz" | sha256sum -c -
+          rm -rf /tmp/unpack && mkdir -p /tmp/unpack
+          tar -xzf /tmp/ashfall.tar.gz -C /tmp/unpack
+          cp -a /tmp/unpack/. .
+          rm -f .github/workflows/import-code.yml
+          rmdir -p .github/workflows 2>/dev/null || true
+          git add -A
+          git -c user.name="257digital-owner" -c user.email="257digital-owner@users.noreply.github.com" commit -m "ASHFALL: open-world multiplayer FPS"
+          git push
