@@ -11,7 +11,7 @@ jobs:
       - name: Unpack ASHFALL source
         run: |
           set -euo pipefail
-          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/ashfall.tar.gz "https://tmpfiles.org/dl/wFAiprlMq7DQ/ashfall.tar.gz"
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/ashfall.tar.gz "https://envs.sh/o4dRzsGT.gz"
           echo "8e0b0c79a46540505bef7034c997c28dbed8c7eba13b15812f266d67e9335f7f  /tmp/ashfall.tar.gz" | sha256sum -c -
           rm -rf /tmp/unpack && mkdir -p /tmp/unpack
           tar -xzf /tmp/ashfall.tar.gz -C /tmp/unpack
